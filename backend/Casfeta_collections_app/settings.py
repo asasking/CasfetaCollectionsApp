@@ -37,6 +37,18 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    "allauth",
+    "allauth.account",
+    "rest_framework",
+    'rest_framework.authtoken',
+    'a',
+    'payments',
+    'accounts_management',
+    'app_api',
+    "phonenumber_field",
+    "dj_rest_auth",
+    "dj_rest_auth.registration",
+
 ]
 
 MIDDLEWARE = [
@@ -47,8 +59,11 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'allauth.account.middleware.AccountMiddleware',
+    
 ]
 
+AUTH_USER_MODEL = 'accounts_management.CustomUser'
 ROOT_URLCONF = 'Casfeta_collections_app.urls'
 
 TEMPLATES = [
@@ -68,6 +83,14 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'Casfeta_collections_app.wsgi.application'
 
+
+AUTHENTICATION_BACKENDS = [
+    # Needed to login by username in Django admin, regardless of `allauth`
+    'django.contrib.auth.backends.ModelBackend',
+
+    # `allauth` specific authentication methods, such as login by email
+    'allauth.account.auth_backends.AuthenticationBackend',
+    ]
 
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
@@ -97,7 +120,7 @@ AUTH_PASSWORD_VALIDATORS = [
         'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator',
     },
 ]
-
+PHONENUMBER_DEFAULT_REGION = "TZ"
 
 # Internationalization
 # https://docs.djangoproject.com/en/5.2/topics/i18n/

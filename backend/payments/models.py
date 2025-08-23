@@ -32,9 +32,9 @@ class DistrictPaymentInfo(models.Model):
     last_payment_date = models.DateTimeField(null=True, blank=True)
 
 
-class _15Payments(models.Model):
+class Payments15(models.Model):
     CasfetaBranch_branch = models.ForeignKey(
-        CasfetaBranch, related_name='15payments',
+        CasfetaBranch, related_name='payments15',
         on_delete=models.CASCADE)
     amount = models.DecimalField(max_digits=10, decimal_places=2)
     district_submission_status = models.CharField(choices=_15Payments_status,
