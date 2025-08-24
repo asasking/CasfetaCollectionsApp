@@ -12,6 +12,8 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 
 from pathlib import Path
 import os
+
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -90,6 +92,7 @@ AUTHENTICATION_BACKENDS = [
 
     # `allauth` specific authentication methods, such as login by email
     'allauth.account.auth_backends.AuthenticationBackend',
+    'accounts_management.backend.PhoneNumberUsernameAuthBackend'
     ]
 
 # Database
@@ -144,4 +147,26 @@ STATIC_URL = 'static/'
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
-ACCOUNT_ADAPTER = 'accounts_management.adapters.UsernamePhoneAuthAdapter'#
+
+REST_FRAMEWORK = {
+    
+    'DEFAULT_AUTHENTICATION_CLASSES': (
+        
+        'dj_rest_auth.jwt_auth.JWTCookieAuthentication',
+    )
+    
+}
+
+REST_AUTH = {
+    
+    'USE_JWT': True,
+    'JWT_AUTH_COOKIE': 'casfeta-collections-auth',
+    'JWT_AUTH_REFRESH_COOKIE': 'casfeta-collections-refresh-token',
+}
+
+
+REST_AUTH_REGISTER_SERIALIZERS = {
+   
+    'REGISTER_SERIALIZER': 'app_api.serializers.CustomRegistrationSerializer',
+}
+
