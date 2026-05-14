@@ -105,6 +105,8 @@ class SubmittedBranchCollection(models.Model):
     submission_status = models.CharField(max_length=20, default='pending',
                                          choices=SUBMISSION_STATUS_CHOICES,
                                          help_text="Status of the submission (e.g., 'pending', 'approved', 'rejected')")
+    transaction_id = models.CharField(max_length=255, blank=True, null=True,
+                                      help_text="Transaction ID from the payment gateway")
     def __str__(self):
         return f'{self.collection.name} - {self.casfeta_branch.name} - {self.amount}'
     
@@ -126,6 +128,8 @@ class AdvancedCollection(models.Model):
     submission_status = models.CharField(max_length=20, default='pending',
                                          choices=SUBMISSION_STATUS_CHOICES,
                                          help_text="Status of the submission (e.g., 'pending', 'approved', 'rejected')")
+    transaction_id = models.CharField(max_length=255, blank=True, null=True,
+                                      help_text="Transaction ID from the payment gateway")
     class Meta:
         abstract = True 
 

@@ -1,5 +1,5 @@
 from django.db import models
-
+import uuid
 class Region(models.Model):
     name = models.CharField(max_length=255)
 
@@ -18,7 +18,7 @@ class District(models.Model):
 class CasfetaBranch(models.Model):
     name = models.CharField(max_length=255)
     district = models.ForeignKey(District, on_delete=models.CASCADE)
-
+    slug = models.SlugField(max_length=255, null=True, blank=True, default=uuid.uuid4, editable=False)
     def __str__(self):
         return f'{self.name} ({self.district.name}, {self.district.region.name})'
     

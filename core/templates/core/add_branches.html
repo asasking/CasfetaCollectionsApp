@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Casfeta Branches</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f5f5f5;
+            padding: 20px;
+        }
+        .container {
+            max-width: 600px;
+            margin: 50px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: bold;
+        }
+        select, input[type="file"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        select:focus, input[type="file"]:focus {
+            outline: none;
+            border-color: #4CAF50;
+            box-shadow: 0 0 5px rgba(76, 175, 80, 0.3);
+        }
+        #districts {
+            display: none;
+        }
+        .submit-btn {
+            width: 100%;
+            padding: 12px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        .submit-btn:hover {
+            background-color: #45a049;
+        }
+        .submit-btn:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+        .messages {
+            margin-bottom: 20px;
+        }
+        .message {
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 4px;
+        }
+        .message.success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .message.error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .message.warning {
+            background-color: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+        .message.info {
+            background-color: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        .instructions {
+            background-color: #f9f9f9;
+            padding: 15px;
+            border-left: 4px solid #4CAF50;
+            margin-bottom: 20px;
+            font-size: 14px;
+            color: #666;
+        }
+        .instructions h3 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        .instructions ol {
+            margin-left: 20px;
+        }
+        .instructions li {
+            margin-bottom: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Add Casfeta Branches</h1>
+        
+        <div class="instructions">
+            <h3>Instructions:</h3>
+            <ol>
+                <li>Select a Region</li>
+                <li>Select a District (will appear after region selection)</li>
+                <li>Upload an Excel file with branch names (one column, header in row 1)</li>
+                <li>Click Submit</li>
+            </ol>
+        </div>
+
+        {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+            <div class="message {{ message.tags }}">
+                {{ message }}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label for="region">Region:</label>
+                <select id="region" name="region_id" required>
+                    <option value="">-- Select Region --</option>
+                    {% for region in regions %}
+                    <option value="{{ region.id }}">{{ region.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="districts">District:</label>
+                <select id="districts" name="district_id" required>
+                    <option value="">-- Select District --</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="excel_file">Excel File:</label>
+                <input type="file" id="excel_file" name="excel_file" accept=".xlsx,.xls" required>
+                <small style="color: #999; display: block; margin-top: 5px;">
+                    Accepted formats: .xlsx, .xls (Excel file with branch names in column A)
+                </small>
+            </div>
+
+            <button type="submit" class="submit-btn" id="submit-btn">Submit</button>
+        </form>
+    </div>
+
+    <script>
+        const regionSelect = document.getElementById('region');
+        const districtSelect = document.getElementById('districts');
+        const excelFileInput = document.getElementById('excel_file');
+        const submitBtn = document.getElementById('submit-btn');
+
+        // Handle region selection
+        regionSelect.addEventListener('change', function() {
+            const regionId = this.value;
+            
+            if (!regionId) {
+                districtSelect.innerHTML = '<option value="">-- Select District --</option>';
+                districtSelect.style.display = 'none';
+                return;
+            }
+
+            // Fetch districts for selected region
+            fetch(`/api/districts/${regionId}/`)
+                .then(response => response.json())
+                .then(data => {
+                    districtSelect.innerHTML = '<option value="">-- Select District --</option>';
+                    data.forEach(district => {
+                        const option = document.createElement('option');
+                        option.value = district.id;
+                        option.textContent = district.name;
+                        districtSelect.appendChild(option);
+                    });
+                    districtSelect.style.display = 'block';
+                })
+                .catch(error => {
+                    console.error('Error fetching districts:', error);
+                    alert('Error loading districts. Please try again.');
+                });
+        });
+
+        // Validate form before submission
+        document.querySelector('form').addEventListener('submit', function(e) {
+            if (!regionSelect.value) {
+                e.preventDefault();
+                alert('Please select a region');
+                return false;
+            }
+            if (!districtSelect.value) {
+                e.preventDefault();
+                alert('Please select a district');
+                return false;
+            }
+            if (!excelFileInput.files.length) {
+                e.preventDefault();
+                alert('Please select an Excel file');
+                return false;
+            }
+        });
+    </script>
+</body>
+</html>
