@@ -1,2 +1,3 @@
 casfetaenv.
 .env
+db.sqlite3
